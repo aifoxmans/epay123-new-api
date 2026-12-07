@@ -254,11 +254,11 @@ def synchronize(api, creds_file, keys, channels, models):
     for label, allowed in channels.items():
         name = "AITokenBay / " + label
         channel = {"name": name, "type": 59, "group": "default", "key": keys[label],
-                   "models": ",".join(allowed), "status": 1, "base_url": "https://" + UPSTREAM + ROUTES[label][1]}
+                   "models": ",".join(allowed), "base_url": "https://" + UPSTREAM + ROUTES[label][1]}
         if name in configured:
             api.request("PUT", "/api/channel/", dict(channel, id=configured[name]["id"]))
         else:
-            api.request("POST", "/api/channel/", {"mode": "single", "channel": channel})
+            api.request("POST", "/api/channel/", {"mode": "single", "channel": dict(channel, status=1)})
 
     def verification_token():
         matches = [t for t in api.items("/api/token/") if t["name"] == TOKEN_NAME]
@@ -274,6 +274,8 @@ def synchronize(api, creds_file, keys, channels, models):
         token = verification_token()
     if not token or token["unlimited_quota"] or not token["model_limits_enabled"] or set(token["model_limits"].split(",")) != set(TARGETS):
         raise RuntimeError("Verification token restrictions mismatch")
+    if token["status"] != 1 or token["remain_quota"] <= 0 or token["expired_time"] <= time.time():
+        raise RuntimeError("The existing verification token is disabled, expired, or exhausted")
     raw = api.request("POST", f"/api/token/{token['id']}/key")["key"]
     credentials.update(test_key="sk-" + raw.removeprefix("sk-"), test_key_id=token["id"], console=SITE,
                        api="https://api.epay123.net")

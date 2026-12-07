@@ -21,6 +21,32 @@ env:
   IMAGE: ghcr.io/aifoxmans/epay123-new-api
 
 jobs:
+  target:
+    if: github.repository == 'aifoxmans/epay123-new-api' && github.ref == 'refs/heads/main' && inputs.scope != 'pages'
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    outputs:
+      publish: ${{ steps.tag.outputs.publish }}
+    steps:
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Tag the source while it is HEAD. A workflow token cannot always create
+          # a tag for a historical commit that changed workflow files.
+          refs="repos/$GITHUB_REPOSITORY/git"
+          tag="tags/deploy-$GITHUB_SHA"
+          existing=$(gh api "$refs/matching-refs/$tag" --jq '.[0].object.sha // empty')
+          if [[ -n $existing ]]; then
+            test "$existing" = "$GITHUB_SHA"
+          elif [[ $(gh api "$refs/ref/heads/main" --jq .object.sha) == "$GITHUB_SHA" ]]; then
+            gh api -X POST "$refs/refs" -f "ref=refs/$tag" -f "sha=$GITHUB_SHA" >/dev/null
+          else
+            echo 'A newer main commit is queued for production.'
+            exit 0
+          fi
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
   ci:
     if: github.repository == 'aifoxmans/epay123-new-api' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
@@ -115,7 +141,8 @@ jobs:
         with: {name: signed-image, path: release/, compression-level: 0, retention-days: 7}
 
   release:
-    needs: [ci, image, frontend]
+    needs: [target, ci, image, frontend]
+    if: needs.target.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions: {contents: write}
     steps:
@@ -130,15 +157,19 @@ jobs:
             gh release download "$tag" --repo "$GITHUB_REPOSITORY" -p manifest.json -D existing
             cmp existing/manifest.json release/manifest.json
           else
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
               --title "Production $GITHUB_SHA" --notes "Signed, runner-validated linux/amd64 image." release/*
           fi
   deploy:
     needs: release
     if: vars.BACKEND_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      activated: ${{ steps.activate.outputs.activated }}
     steps:
-      - env:
+      - id: activate
+        env:
+          GH_TOKEN: ${{ github.token }}
           HOST: ${{ secrets.DEPLOY_HOST }}
           PORT: ${{ secrets.DEPLOY_PORT }}
           USER: ${{ secrets.DEPLOY_USER }}
@@ -146,18 +177,24 @@ jobs:
           HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
+          if [[ $(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha) != "$GITHUB_SHA" ]]; then
+            echo 'A newer main commit will be deployed.'
+            exit 0
+          fi
           umask 077
           printf '%s\n' "$KEY" | tr -d '\r' > "$RUNNER_TEMP/deploy.key"
           printf '%s\n' "$HOSTS" | tr -d '\r' > "$RUNNER_TEMP/hosts"
           ssh -i "$RUNNER_TEMP/deploy.key" -p "${PORT:-22}" -o IdentitiesOnly=yes -o BatchMode=yes \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/hosts" "$USER@$HOST" \
             "sudo -n /usr/local/sbin/epay123-release $GITHUB_SHA"
+          echo 'activated=true' >> "$GITHUB_OUTPUT"
   pages:
     needs: [ci, frontend, deploy]
     if: >-
       always() && !cancelled() && vars.PAGES_DEPLOY_ENABLED == 'true' &&
       needs.ci.result == 'success' && needs.frontend.result == 'success' &&
-      (needs.deploy.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.scope == 'pages'))
+      ((needs.deploy.result == 'success' && needs.deploy.outputs.activated == 'true') ||
+       (github.event_name == 'workflow_dispatch' && inputs.scope == 'pages'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
