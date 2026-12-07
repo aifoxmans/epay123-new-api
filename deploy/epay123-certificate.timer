@@ -1,0 +1,8 @@
+[Unit]
+Description=Check api.epay123.net certificate daily
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30m
+Persistent=true
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,24 @@
+name: epay123-new-api
+services:
+  new-api:
+    image: ${APP_IMAGE:?Validated image reference required}
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3011:3000"
+    env_file: .env
+    environment:
+      SQLITE_PATH: /data/new-api.db
+      SESSION_COOKIE_SECURE: "true"
+      SESSION_COOKIE_TRUSTED_URL: https://ai.epay123.net,https://api.epay123.net
+      GENERATE_DEFAULT_TOKEN: "false"
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/status | grep -q '\"success\":true'"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+    logging:
+      options: {max-size: 20m, max-file: "3"}

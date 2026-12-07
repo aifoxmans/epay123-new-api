@@ -1,0 +1,11 @@
+name: epay123-ingress
+services:
+  nginx:
+    image: nginx@sha256:0616b208d25086f7a903e993626c56193787307fec4423bf7d3ce77194d2b1c5
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/certs:ro
+    logging:
+      options: {max-size: 10m, max-file: "3"}

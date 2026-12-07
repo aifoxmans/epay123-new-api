@@ -1,0 +1,6 @@
+[Unit]
+Description=Renew api.epay123.net certificate and reload Nginx
+After=docker.service network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/epay123-certificate
