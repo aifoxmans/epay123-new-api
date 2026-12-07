@@ -81,6 +81,7 @@ jobs:
           trap 'docker compose -f docker-compose.yml down' EXIT
           curl -fsS localhost:3011/api/setup | jq -e '.success and (.data.status == false) and (.data.database_type == "sqlite")'
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3011/v1/models)" = 401
+          python3 check-provision.py
           certs=$(mktemp -d)
           openssl req -newkey rsa:2048 -x509 -nodes -days 1 -subj /CN=api.epay123.net -keyout "$certs/privkey.pem" -out "$certs/fullchain.pem" 2>/dev/null
           nginx=$(docker compose -f ingress-compose.yml config --images)

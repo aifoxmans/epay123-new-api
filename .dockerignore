@@ -5,6 +5,7 @@
 .gitignore
 Makefile
 docs
+deploy
 .eslintcache
 .gocache
 /web/node_modules
