@@ -102,6 +102,7 @@
     "{{name}} failed: {{error}}": "Сбой {{name}}: {{error}}",
     "{{name}} stops processing requests, including on channels that added it.": "{{name}} перестанет обрабатывать запросы, в том числе на каналах, которые его добавили.",
     "{{name}}: {{reason}}": "{{name}}: {{reason}}",
+    "{{on}} of {{total}} on": "Включено {{on}} из {{total}}",
     "{{operation}} (ID: {{id}})": "{{operation}} (ID: {{id}})",
     "{{percent}}% OFF": "Скидка {{percent}}%",
     "{{percent}}% used": "Использовано {{percent}}%",
@@ -112,6 +113,7 @@
     "{{provider}} login and registration has not been enabled by administrator": "Администратор не включил вход и регистрацию через {{provider}}",
     "{{provider}} returned empty user info, please check settings": "{{provider}} вернул пустые данные пользователя, проверьте настройки",
     "{{provider}} top-up succeeded, amount added: {{quota}}, payment amount: {{amount}}": "Пополнение через {{provider}} выполнено, зачислено: {{quota}}, сумма оплаты: {{amount}}",
+    "{{rate}} images/min": "{{rate}} изобр./мин",
     "{{selected}} of {{total}} changed fields selected": "Выбрано изменённых полей: {{selected}} из {{total}}",
     "{{start}}–{{end}}": "{{start}}–{{end}}",
     "{{success}} succeeded, {{failed}} failed": "{{success}} успешно, {{failed}} с ошибкой",
@@ -2244,6 +2246,8 @@
     "Each item must have exactly one key-value pair.": "Каждый элемент должен иметь ровно одну пару ключ-значение.",
     "Each matrix cell is one rule: users of this row group pay this ratio when billed as this column group. In JSON the row is the outer key and the column is the inner key.": "Каждая ячейка матрицы — одно правило: пользователи группы строки платят этот коэффициент при тарификации по группе столбца. В JSON строка — внешний ключ, столбец — внутренний.",
     "Each row prices one combination of {{fields}}.": "В каждой строке задаётся цена для одной комбинации {{fields}}.",
+    "Each row simulates 100 requests with 128 output tokens per successful response.": "Каждая строка моделирует 100 запросов со 128 выходными токенами на каждый успешный ответ.",
+    "Each row simulates 100 requests with one image per successful response.": "Каждая строка моделирует 100 запросов с одним изображением на каждый успешный ответ.",
     "Each rule reads as a sentence: users of one group pay a special ratio when billed as another group. Without a rule, the billing group base ratio applies.": "Каждое правило читается как предложение: пользователи одной группы платят особый коэффициент при тарификации по другой группе. Без правила применяется базовый коэффициент тарифной группы.",
     "Each tier supports 0~2 conditions (over len, p, c); the last tier is the catch-all without conditions. Use len (full input length, including cache hits) for tier conditions to avoid mis-routing when cache hits reduce p.": "Каждый уровень поддерживает 0–2 условия (по len, p, c); последний уровень — резервный, без условий. Используйте len (полная длина ввода, включая попадания в кэш) для условий уровня, чтобы избежать ошибочной маршрутизации, когда попадания в кэш уменьшают p.",
     "Each tier supports up to 2 conditions; the last tier is the catch-all without conditions. Use full input length for tier conditions to avoid mis-routing when cache hits reduce billable input tokens.": "Каждый уровень поддерживает до 2 условий; последний уровень является резервным и не содержит условий. Используйте полную длину входа для условий уровня, чтобы кэш-попадания не снижали оплачиваемые входные токены и не приводили к неверному маршруту.",
@@ -5026,6 +5030,7 @@
     "Plugin login failed: {{error}}": "Не удалось войти через плагин: {{error}}",
     "Plugin metadata": "Метаданные плагина",
     "Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.": "Метаданные плагина содержат неизвестное поле «{{field}}». Если плагин загружен из официального маркетплейса, ему может требоваться более новая версия new-api. Обновите new-api и установите плагин заново.",
+    "Plugin routes": "Маршруты плагина",
     "Plugin sandbox": "Песочница плагина",
     "Plugin saved, activation required": "Плагин сохранён, требуется активация",
     "Plugin setting updated": "Настройка плагинов обновлена",
@@ -6197,6 +6202,7 @@
     "Simple mode only returns message; status code and error type use system defaults.": "Простой режим возвращает только сообщение; код статуса и тип ошибки используют системные значения по умолчанию.",
     "Simple mode: prune objects by type, e.g. redacted_thinking.": "Простой режим: очистка объектов по типу, например redacted_thinking.",
     "Simulate a request including request rules and excluding group multipliers. Empty objects represent an empty request.": "Стоимость учитывает правила запроса, но не множители групп. Пустые объекты обозначают запрос без соответствующих полей.",
+    "Simulated performance examples": "Примеры моделирования производительности",
     "Simulated request body": "Тело моделируемого запроса",
     "Simulated request cost": "Стоимость моделируемого запроса",
     "Simulated request headers": "Заголовки моделируемого запроса",
@@ -7816,8 +7822,6 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom",
-    "Plugin routes": "Маршруты плагина",
-    "{{on}} of {{total}} on": "Включено {{on}} из {{total}}"
+    "Zoom": "Zoom"
   }
 }

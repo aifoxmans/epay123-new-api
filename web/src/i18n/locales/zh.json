@@ -102,6 +102,7 @@
     "{{name}} failed: {{error}}": "{{name}} 运行失败：{{error}}",
     "{{name}} stops processing requests, including on channels that added it.": "{{name}} 将停止处理请求，包括添加了它的渠道。",
     "{{name}}: {{reason}}": "{{name}}：{{reason}}",
+    "{{on}} of {{total}} on": "已开启 {{on}}/{{total}}",
     "{{operation}} (ID: {{id}})": "{{operation}}（ID: {{id}}）",
     "{{percent}}% OFF": "优惠 {{percent}}%",
     "{{percent}}% used": "已用 {{percent}}%",
@@ -112,6 +113,7 @@
     "{{provider}} login and registration has not been enabled by administrator": "管理员未开启通过 {{provider}} 登录以及注册",
     "{{provider}} returned empty user info, please check settings": "{{provider}} 获取用户信息为空，请检查设置",
     "{{provider}} top-up succeeded, amount added: {{quota}}, payment amount: {{amount}}": "{{provider}} 充值成功，充值额度: {{quota}}，支付金额: {{amount}}",
+    "{{rate}} images/min": "{{rate}} 张/分钟",
     "{{selected}} of {{total}} changed fields selected": "已勾选 {{selected}} / {{total}} 个变更字段",
     "{{start}}–{{end}}": "{{start}}至{{end}}",
     "{{success}} succeeded, {{failed}} failed": "{{success}} 个成功，{{failed}} 个失败",
@@ -2244,6 +2246,8 @@
     "Each item must have exactly one key-value pair.": "每个条目必须恰好包含一个键值对。",
     "Each matrix cell is one rule: users of this row group pay this ratio when billed as this column group. In JSON the row is the outer key and the column is the inner key.": "矩阵的每个单元格是一条规则：该行用户分组的用户按该列分组计费时使用此倍率。在 JSON 中行是外层键，列是内层键。",
     "Each row prices one combination of {{fields}}.": "每行分别为一种 {{fields}} 组合定价。",
+    "Each row simulates 100 requests with 128 output tokens per successful response.": "每行模拟 100 次请求，每次成功响应输出 128 个 token。",
+    "Each row simulates 100 requests with one image per successful response.": "每行模拟 100 次请求，每次成功响应生成 1 张图像。",
     "Each rule reads as a sentence: users of one group pay a special ratio when billed as another group. Without a rule, the billing group base ratio applies.": "每条规则就是一句话：某分组的用户按另一分组计费时享受特殊倍率。没有规则时，使用计费分组的基础倍率。",
     "Each tier supports 0~2 conditions (over len, p, c); the last tier is the catch-all without conditions. Use len (full input length, including cache hits) for tier conditions to avoid mis-routing when cache hits reduce p.": "每个档位支持 0~2 个条件（针对 len、p、c），最后一档为兜底档无需条件。建议条件使用 len（完整输入长度，含缓存命中），避免缓存命中降低 p 导致档位误判。",
     "Each tier supports up to 2 conditions; the last tier is the catch-all without conditions. Use full input length for tier conditions to avoid mis-routing when cache hits reduce billable input tokens.": "每个档位最多支持 2 个条件；最后一个档位是不带条件的兜底档。建议使用完整输入长度作为档位条件，避免缓存命中减少计费输入 token 后误判档位。",
@@ -5026,6 +5030,7 @@
     "Plugin login failed: {{error}}": "插件登录失败：{{error}}",
     "Plugin metadata": "插件元数据",
     "Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.": "插件元数据包含未知字段“{{field}}”。如果插件来自官方市场，可能需要更高版本的 new-api。请尝试更新 new-api 后重新安装插件。",
+    "Plugin routes": "插件路由",
     "Plugin sandbox": "插件沙盒",
     "Plugin saved, activation required": "插件已保存，待激活",
     "Plugin setting updated": "插件设置已更新",
@@ -6197,6 +6202,7 @@
     "Simple mode only returns message; status code and error type use system defaults.": "简洁模式仅返回 message；状态码和错误类型将使用系统默认值。",
     "Simple mode: prune objects by type, e.g. redacted_thinking.": "简洁模式：按 type 全量清理对象，例如 redacted_thinking。",
     "Simulate a request including request rules and excluding group multipliers. Empty objects represent an empty request.": "模拟费用包含请求规则，不含分组倍率。空对象表示没有相应字段的请求。",
+    "Simulated performance examples": "模拟性能示例",
     "Simulated request body": "模拟请求体",
     "Simulated request cost": "模拟请求费用",
     "Simulated request headers": "模拟请求头",
@@ -7816,8 +7822,6 @@
     "Zhipu": "智谱",
     "Zhipu GLM": "智谱GLM",
     "Zhipu V4": "智谱 V4",
-    "Zoom": "缩放",
-    "Plugin routes": "插件路由",
-    "{{on}} of {{total}} on": "已开启 {{on}}/{{total}}"
+    "Zoom": "缩放"
   }
 }

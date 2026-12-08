@@ -102,6 +102,7 @@
     "{{name}} failed: {{error}}": "{{name}} bị lỗi: {{error}}",
     "{{name}} stops processing requests, including on channels that added it.": "{{name}} sẽ ngừng xử lý yêu cầu, kể cả trên các kênh đã thêm nó.",
     "{{name}}: {{reason}}": "{{name}}: {{reason}}",
+    "{{on}} of {{total}} on": "Đã bật {{on}}/{{total}}",
     "{{operation}} (ID: {{id}})": "{{operation}} (ID: {{id}})",
     "{{percent}}% OFF": "Giảm {{percent}}%",
     "{{percent}}% used": "Đã dùng {{percent}}%",
@@ -112,6 +113,7 @@
     "{{provider}} login and registration has not been enabled by administrator": "Quản trị viên chưa bật đăng nhập và đăng ký qua {{provider}}",
     "{{provider}} returned empty user info, please check settings": "{{provider}} trả về thông tin người dùng trống, vui lòng kiểm tra cài đặt",
     "{{provider}} top-up succeeded, amount added: {{quota}}, payment amount: {{amount}}": "Nạp tiền qua {{provider}} thành công, số tiền đã nạp: {{quota}}, số tiền thanh toán: {{amount}}",
+    "{{rate}} images/min": "{{rate}} ảnh/phút",
     "{{selected}} of {{total}} changed fields selected": "Đã chọn {{selected}} / {{total}} trường thay đổi",
     "{{start}}–{{end}}": "{{start}}–{{end}}",
     "{{success}} succeeded, {{failed}} failed": "{{success}} thành công, {{failed}} thất bại",
@@ -2244,6 +2246,8 @@
     "Each item must have exactly one key-value pair.": "Mỗi mục phải có chính xác một cặp khóa-giá trị.",
     "Each matrix cell is one rule: users of this row group pay this ratio when billed as this column group. In JSON the row is the outer key and the column is the inner key.": "Mỗi ô ma trận là một quy tắc: người dùng của nhóm hàng trả hệ số này khi được tính phí theo nhóm cột. Trong JSON, hàng là khóa ngoài và cột là khóa trong.",
     "Each row prices one combination of {{fields}}.": "Mỗi hàng định giá cho một tổ hợp {{fields}}.",
+    "Each row simulates 100 requests with 128 output tokens per successful response.": "Mỗi dòng mô phỏng 100 yêu cầu, với 128 token đầu ra cho mỗi phản hồi thành công.",
+    "Each row simulates 100 requests with one image per successful response.": "Mỗi dòng mô phỏng 100 yêu cầu, với một ảnh cho mỗi phản hồi thành công.",
     "Each rule reads as a sentence: users of one group pay a special ratio when billed as another group. Without a rule, the billing group base ratio applies.": "Mỗi quy tắc đọc như một câu: người dùng của một nhóm trả hệ số đặc biệt khi được tính phí theo nhóm khác. Không có quy tắc thì áp dụng hệ số cơ bản của nhóm tính phí.",
     "Each tier supports 0~2 conditions (over len, p, c); the last tier is the catch-all without conditions. Use len (full input length, including cache hits) for tier conditions to avoid mis-routing when cache hits reduce p.": "Mỗi bậc hỗ trợ 0~2 điều kiện (đối với len, p, c); bậc cuối là bậc dự phòng không cần điều kiện. Hãy dùng len (độ dài đầu vào đầy đủ, bao gồm cả cache hits) cho điều kiện bậc để tránh định tuyến sai khi cache hits làm giảm p.",
     "Each tier supports up to 2 conditions; the last tier is the catch-all without conditions. Use full input length for tier conditions to avoid mis-routing when cache hits reduce billable input tokens.": "Mỗi tầng hỗ trợ tối đa 2 điều kiện; tầng cuối cùng là tầng dự phòng không có điều kiện. Hãy dùng độ dài đầu vào đầy đủ cho điều kiện tầng để tránh chọn sai tầng khi cache hit làm giảm token đầu vào tính phí.",
@@ -5026,6 +5030,7 @@
     "Plugin login failed: {{error}}": "Đăng nhập qua plugin thất bại: {{error}}",
     "Plugin metadata": "Siêu dữ liệu plugin",
     "Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.": "Siêu dữ liệu plugin chứa trường không xác định \"{{field}}\". Nếu plugin được tải từ chợ chính thức, có thể cần phiên bản new-api mới hơn. Hãy cập nhật new-api rồi cài đặt lại plugin.",
+    "Plugin routes": "Tuyến của plugin",
     "Plugin sandbox": "Môi trường thử nghiệm plugin",
     "Plugin saved, activation required": "Đã lưu plugin, cần kích hoạt",
     "Plugin setting updated": "Đã cập nhật cài đặt plugin",
@@ -6197,6 +6202,7 @@
     "Simple mode only returns message; status code and error type use system defaults.": "Chế độ đơn giản chỉ trả về message; mã trạng thái và loại lỗi sử dụng giá trị mặc định.",
     "Simple mode: prune objects by type, e.g. redacted_thinking.": "Chế độ đơn giản: dọn dẹp đối tượng theo type, ví dụ redacted_thinking.",
     "Simulate a request including request rules and excluding group multipliers. Empty objects represent an empty request.": "Mô phỏng chi phí có áp dụng quy tắc yêu cầu, không áp dụng hệ số nhóm. Đối tượng rỗng biểu thị yêu cầu không có trường tương ứng.",
+    "Simulated performance examples": "Ví dụ mô phỏng hiệu năng",
     "Simulated request body": "Nội dung yêu cầu mô phỏng",
     "Simulated request cost": "Chi phí yêu cầu mô phỏng",
     "Simulated request headers": "Tiêu đề yêu cầu mô phỏng",
@@ -7816,8 +7822,6 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom",
-    "Plugin routes": "Tuyến của plugin",
-    "{{on}} of {{total}} on": "Đã bật {{on}}/{{total}}"
+    "Zoom": "Zoom"
   }
 }
