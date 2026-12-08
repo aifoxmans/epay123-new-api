@@ -27,13 +27,12 @@ import {
 } from '@/components/ui/accordion'
 import {
   formatLatency,
-  formatThroughput,
   formatUptimePct,
 } from '@/features/performance-metrics/lib/format'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber } from '@/lib/format'
 
-import { hashStringToSeed, randomIntInRange, seededRandom } from '../lib/seed'
+import { getPerformanceExamples } from '../lib/performance-examples'
 import type { PricingModel } from '../types'
 
 export function ModelPerformanceExample(props: {
@@ -43,12 +42,7 @@ export function ModelPerformanceExample(props: {
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const image =
     props.model.supported_endpoint_types?.includes('image-generation')
-  const random = seededRandom(hashStringToSeed(props.model.model_name))
-  const samples = [1, 2, 3].map((batch) => ({
-    batch,
-    success: randomIntInRange(random, 98, 100),
-    latencyMs: 10 * randomIntInRange(random, 200, 800),
-  }))
+  const samples = getPerformanceExamples(props.model, locale, t)
   const title = t('Simulated performance examples')
 
   return (
@@ -88,12 +82,7 @@ export function ModelPerformanceExample(props: {
               {
                 id: 'throughput',
                 header: t('Throughput'),
-                cell: (row) =>
-                  image
-                    ? t('{{rate}} images/min', {
-                        rate: formatNumber(60_000 / row.latencyMs, locale),
-                      })
-                    : formatThroughput(128_000 / row.latencyMs),
+                cell: (row) => row.throughput,
               },
             ]}
           />
