@@ -10,13 +10,15 @@ import shlex
 import subprocess
 import sys
 import time
-from decimal import Decimal
+from decimal import Decimal, ROUND_CEILING
 from pathlib import Path
 from urllib.parse import urlencode
 
 SITE = "https://ai.epay123.net"
 UPSTREAM = "aitokenbay.com"
 TARGETS = ("claude-fable-5-2", "gemini-4-argon", "gpt-6.2-sol")
+SITE_PRICE_FACTOR = Decimal("0.83334")
+USD_PRICE_STEP = Decimal("0.001")
 # AITokenBay exposes separate model catalogs for its ordinary and Antigravity routes.
 ROUTES = {
     "claude": ("anthropic", "", "Anthropic", "anthropic"),
@@ -146,7 +148,8 @@ def price_expression(price, multiplier):
         amount = Decimal(str(price[field])) * multiplier * 1_000_000
         if not amount.is_finite() or amount < 0:
             raise ValueError("invalid token coefficient")
-        terms.append(f"{token} * {format(amount.normalize(), 'f')}")
+        site_price = (amount * SITE_PRICE_FACTOR).quantize(USD_PRICE_STEP, rounding=ROUND_CEILING)
+        terms.append(f"{token} * {site_price:.3f}")
     return 'tier("upstream", ' + " + ".join(terms) + ")"
 
 
@@ -292,7 +295,7 @@ def main():
     parser.add_argument("--ssh-config", type=Path, help="SSH config for the pinned epay123-origin alias")
     args = parser.parse_args()
     keys = load_keys(args.keys)
-    channels, models, omitted = catalog(keys, json.loads(args.prices.read_text(encoding="utf-8-sig")))
+    channels, models, omitted = catalog(keys, json.loads(args.prices.read_bytes(), parse_float=Decimal))
     print(json.dumps({"channels": channels, "model_count": len(models),
                       "omitted": [{"channel":c,"model":m,"reason":r} for (c,m),r in sorted(omitted.items())]}, indent=2))
     if not args.preview:
