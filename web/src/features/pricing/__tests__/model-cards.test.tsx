@@ -38,7 +38,6 @@ import {
 import { CachedPriceCell } from '../components/cached-price-cell'
 import { ModelCard } from '../components/model-card'
 import { ModelCardGrid } from '../components/model-card-grid'
-import { PricingTable } from '../components/pricing-table'
 import type { PricingModel } from '../types'
 
 function pricingModel(overrides: Partial<PricingModel> = {}): PricingModel {
@@ -199,47 +198,29 @@ describe('model cards', () => {
   })
 
   it('shows server history for idle models while preserving the current window metrics', async () => {
-    const recent = {
-      'active-model': [{ ts: 3600, success_rate: 100 }],
-      'idle-model': [
-        { ts: 3600, success_rate: 0 },
-        { ts: 7200, success_rate: 100 },
-      ],
-    }
-    const request = vi
-      .spyOn(api, 'get')
-      .mockImplementation(async (_url, config) => ({
+    const request = vi.spyOn(api, 'get').mockResolvedValue({
+      data: {
+        success: true,
         data: {
-          success: true,
-          data:
-            typeof config?.params === 'object' &&
-            config.params !== null &&
-            'recent_model' in config.params &&
-            Array.isArray(config.params.recent_model)
-              ? {
-                  models: [
-                    {
-                      model_name: 'idle-model',
-                      success_rate: 50,
-                      avg_latency_ms: 4000,
-                      avg_tps: 10,
-                    },
-                  ],
-                  recent_success_series: recent,
-                }
-              : {
-                  models: [
-                    {
-                      model_name: 'active-model',
-                      avg_latency_ms: 1200,
-                      avg_tps: 42,
-                      success_rate: 99.8,
-                      recent_success_series: [{ ts: 7200, success_rate: 0 }],
-                    },
-                  ],
-                },
+          models: [
+            {
+              model_name: 'active-model',
+              avg_latency_ms: 1200,
+              avg_tps: 42,
+              success_rate: 99.8,
+              recent_success_series: [{ ts: 7200, success_rate: 0 }],
+            },
+          ],
+          recent_success_series: {
+            'active-model': [{ ts: 3600, success_rate: 100 }],
+            'idle-model': [
+              { ts: 3600, success_rate: 0 },
+              { ts: 7200, success_rate: 100 },
+            ],
+          },
         },
-      }))
+      },
+    })
     render(
       <QueryClientProvider client={queryClient}>
         <ModelCardGrid
@@ -256,79 +237,23 @@ describe('model cards', () => {
       params: { hours: 24, recent_model: ['active-model', 'idle-model'] },
       paramsSerializer: { indexes: null },
     })
-    const active = screen.getByLabelText(
+    const [active, idle] = screen.getAllByLabelText(
       'Performance metrics for the last 24 hours'
     )
     expect(within(active).getByText('1.20s')).toBeVisible()
     expect(
       within(active).getByRole('img', { name: 'Success rate' }).children[0]
     ).toHaveClass('bg-emerald-500')
-    const idle = screen.getByLabelText('No measurements in the last 24 hours')
-    const samples = (
-      await within(idle).findByRole('img', {
-        name: 'Historical success rate',
-      })
-    ).children
+    const samples = within(idle).getByRole('img', {
+      name: 'Success rate',
+    }).children
     expect(samples).toHaveLength(2)
     expect(samples[0]).toHaveClass('bg-red-500')
     expect(samples[1]).toHaveClass('bg-emerald-500')
-    expect(within(idle).queryByText(/%|t\/s/)).not.toBeInTheDocument()
+    expect(within(idle).getByText('—')).toBeVisible()
+    expect(within(idle).getByText('—s')).toBeVisible()
+    expect(within(idle).getByText('—t/s')).toBeVisible()
   })
-
-  it.each(['cards', 'table'] as const)(
-    'shows only measured results in the %s view',
-    async (view) => {
-      const View = view === 'cards' ? ModelCardGrid : PricingTable
-      vi.spyOn(api, 'get').mockResolvedValue({
-        data: {
-          success: true,
-          data: {
-            models: [
-              {
-                model_name: 'observed',
-                avg_latency_ms: 58,
-                avg_tps: 0,
-                success_rate: 0,
-              },
-            ],
-          },
-        },
-      })
-      render(
-        <QueryClientProvider client={queryClient}>
-          <View
-            models={[
-              pricingModel({
-                model_name: 'image',
-                supported_endpoint_types: ['image-generation'],
-              }),
-              pricingModel({ id: 2, model_name: 'observed' }),
-            ]}
-            onModelClick={vi.fn()}
-          />
-        </QueryClientProvider>
-      )
-      const idle = await screen.findByLabelText(
-        'No measurements in the last 24 hours'
-      )
-      expect(
-        within(idle).getByText('No measurements in the last 24 hours')
-      ).toBeVisible()
-      expect(
-        within(idle).queryByText(/%|images\/min|t\/s/)
-      ).not.toBeInTheDocument()
-      expect(screen.queryByText('Simulated data')).not.toBeInTheDocument()
-      const measured = screen.getByLabelText(
-        'Performance metrics for the last 24 hours'
-      )
-      expect(within(measured).getByText('0.00%')).toBeVisible()
-      expect(within(measured).getByText('58ms')).toBeVisible()
-      expect(within(measured).getByText('No successful requests')).toBeVisible()
-      expect(
-        within(measured).queryByText('Simulated data')
-      ).not.toBeInTheDocument()
-    }
-  )
 
   it('keeps group, endpoint and tag overflow counts with their own metadata', () => {
     const groups = ['default-with-a-long-group-name', 'premium', 'internal']

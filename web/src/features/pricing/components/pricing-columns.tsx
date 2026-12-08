@@ -32,16 +32,13 @@ import { parseTags } from '../lib/filters'
 import type { PricingModel } from '../types'
 import { CachedPriceCell } from './cached-price-cell'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
-import { ModelPerfBadge, type ModelPerfBadgeData } from './model-perf-badge'
 import { ModelPriceCell, type ModelPriceCellOptions } from './model-price-cell'
 
 // ----------------------------------------------------------------------------
 // Pricing Table Columns
 // ----------------------------------------------------------------------------
 
-export type PricingColumnsOptions = ModelPriceCellOptions & {
-  performance?: ReadonlyMap<string, ModelPerfBadgeData>
-}
+export type PricingColumnsOptions = ModelPriceCellOptions
 
 export function usePricingColumns(
   options: PricingColumnsOptions = {}
@@ -72,22 +69,6 @@ export function usePricingColumns(
       },
       minSize: 200,
     },
-
-    ...(options.performance
-      ? [
-          {
-            id: 'performance',
-            header: t('Performance'),
-            cell: ({ row }) => (
-              <ModelPerfBadge
-                perf={options.performance?.get(row.original.model_name)}
-              />
-            ),
-            size: 270,
-            enableSorting: false,
-          } satisfies ColumnDef<PricingModel>,
-        ]
-      : []),
 
     // Type column
     {

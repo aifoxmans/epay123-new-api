@@ -30,9 +30,9 @@ import { cn } from '@/lib/utils'
 export type ModelPerfBadgeData = {
   window_start?: number
   window_end?: number
-  avg_latency_ms?: number
-  success_rate?: number
-  avg_tps?: number
+  avg_latency_ms: number
+  success_rate: number
+  avg_tps: number
   recent_success_series?: SuccessRatePoint[]
 }
 
@@ -41,38 +41,6 @@ export interface ModelPerfBadgeProps extends React.HTMLAttributes<HTMLDivElement
 }
 
 const STATUS_SAMPLE_LIMIT = 24
-
-function StatusStrip({
-  samples,
-  label,
-}: {
-  samples: { key: number; rate: number }[]
-  label: string
-}) {
-  return (
-    <div
-      role='img'
-      aria-label={label}
-      title={label}
-      className='flex h-3 items-center gap-px'
-    >
-      {samples.length ? (
-        samples.map(({ key, rate }) => (
-          <span
-            key={key}
-            aria-hidden
-            className={cn(
-              'h-full w-[3px] shrink-0 rounded-xs',
-              getSuccessRateDotClass(rate)
-            )}
-          />
-        ))
-      ) : (
-        <span className='text-muted-foreground'>—</span>
-      )}
-    </div>
-  )
-}
 
 export const ModelPerfBadge = memo(function ModelPerfBadge(
   props: ModelPerfBadgeProps
@@ -83,8 +51,6 @@ export const ModelPerfBadge = memo(function ModelPerfBadge(
     ' t/s',
     't/s'
   )
-  const throughputDisplay = throughputText === '—' ? '—t/s' : throughputText
-  const noSuccess = props.perf?.success_rate === 0 && props.perf.avg_tps === 0
   const successRate = props.perf?.success_rate
   const hasSuccessRate =
     successRate != null &&
@@ -102,86 +68,74 @@ export const ModelPerfBadge = memo(function ModelPerfBadge(
             point.success_rate <= 100
         )
         .sort((a, b) => a.ts - b.ts)
-        .slice(-STATUS_SAMPLE_LIMIT)
-        .map((point) => ({ key: point.ts, rate: point.success_rate })),
+        .slice(-STATUS_SAMPLE_LIMIT),
     [props.perf?.recent_success_series]
   )
-  const noRecentMetrics =
-    props.perf !== undefined &&
-    successRate == null &&
-    props.perf.avg_latency_ms == null &&
-    props.perf.avg_tps == null
-  const statusLabel = statusSamples.length
-    ? t('Success rate')
-    : t('No performance data available')
+  const statusLabel =
+    statusSamples.length > 0
+      ? t('Success rate')
+      : t('No performance data available')
+
   return (
     <div
-      aria-label={
-        noRecentMetrics
-          ? t('No measurements in the last 24 hours')
-          : t('Performance metrics for the last 24 hours')
-      }
+      aria-label={t('Performance metrics for the last 24 hours')}
       className={cn(
-        'flex w-full min-w-0 flex-wrap items-center justify-between gap-2',
+        'flex w-full min-w-0 items-center justify-between gap-3',
         props.className
       )}
     >
-      {noRecentMetrics ? (
-        <div className='text-muted-foreground flex min-w-0 flex-col gap-1.5 text-xs'>
-          <span>{t('No measurements in the last 24 hours')}</span>
-          {statusSamples.length > 0 && (
-            <div className='flex items-center gap-2'>
-              <span>{t('Historical success rate')}</span>
-              <StatusStrip
-                samples={statusSamples}
-                label={t('Historical success rate')}
-              />
-            </div>
-          )}
+      <dl className='flex min-w-0 items-start gap-5 text-xs tabular-nums'>
+        <div className='w-24 shrink-0'>
+          <dt
+            title={t(
+              'Success rate excludes business rejections and includes the current partial hour.'
+            )}
+            className='text-muted-foreground flex items-center justify-between gap-1 text-[11px] leading-4'
+          >
+            <span>{t('Status')}</span>
+            <span className='font-mono'>
+              {hasSuccessRate ? `${successRate.toFixed(2)}%` : '—'}
+            </span>
+          </dt>
+          <dd
+            role='img'
+            aria-label={statusLabel}
+            title={statusLabel}
+            className='mt-1 flex h-3 w-24 items-center gap-px'
+          >
+            {statusSamples.length > 0 ? (
+              statusSamples.map((sample) => (
+                <span
+                  key={sample.ts}
+                  aria-hidden
+                  className={cn(
+                    'h-full w-[3px] shrink-0 rounded-xs',
+                    getSuccessRateDotClass(sample.success_rate)
+                  )}
+                />
+              ))
+            ) : (
+              <span className='text-muted-foreground'>—</span>
+            )}
+          </dd>
         </div>
-      ) : (
-        <dl className='flex min-w-0 flex-wrap items-start gap-x-4 gap-y-1 text-xs tabular-nums'>
-          <div className='w-24 shrink-0'>
-            <dt
-              title={t(
-                'Success rate excludes business rejections and includes the current partial hour.'
-              )}
-              className='text-muted-foreground flex items-center justify-between gap-1 text-[11px] leading-4'
-            >
-              <span>{t('Status')}</span>
-              <span className='font-mono'>
-                {hasSuccessRate ? `${successRate.toFixed(2)}%` : '—'}
-              </span>
-            </dt>
-            <dd className='mt-1'>
-              <StatusStrip samples={statusSamples} label={statusLabel} />
-            </dd>
-          </div>
-          <div title={t('Average latency')} className='shrink-0'>
-            <dt className='text-muted-foreground text-[11px] leading-4'>
-              {t('Latency short')}
-            </dt>
-            <dd className='mt-1 font-mono whitespace-nowrap'>
-              {latencyText === '—' ? '—s' : latencyText}
-            </dd>
-          </div>
-          <div title={t('Throughput')} className='min-w-0'>
-            <dt className='text-muted-foreground text-[11px] leading-4'>
-              {t('Throughput short')}
-            </dt>
-            <dd
-              className={cn(
-                'mt-1',
-                noSuccess
-                  ? 'max-w-24 whitespace-normal'
-                  : 'font-mono whitespace-nowrap'
-              )}
-            >
-              {noSuccess ? t('No successful requests') : throughputDisplay}
-            </dd>
-          </div>
-        </dl>
-      )}
+        <div title={t('Average latency')} className='shrink-0'>
+          <dt className='text-muted-foreground text-[11px] leading-4'>
+            {t('Latency short')}
+          </dt>
+          <dd className='mt-1 font-mono whitespace-nowrap'>
+            {latencyText === '—' ? '—s' : latencyText}
+          </dd>
+        </div>
+        <div title={t('Throughput')} className='shrink-0'>
+          <dt className='text-muted-foreground text-[11px] leading-4'>
+            {t('Throughput short')}
+          </dt>
+          <dd className='mt-1 font-mono whitespace-nowrap'>
+            {throughputText === '—' ? '—t/s' : throughputText}
+          </dd>
+        </div>
+      </dl>
       {props.children}
     </div>
   )
