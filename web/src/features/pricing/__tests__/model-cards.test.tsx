@@ -211,29 +211,33 @@ describe('model cards', () => {
       .mockImplementation(async (_url, config) => ({
         data: {
           success: true,
-          data: config?.params?.recent_model
-            ? {
-                models: [
-                  {
-                    model_name: 'idle-model',
-                    success_rate: 50,
-                    avg_latency_ms: 4000,
-                    avg_tps: 10,
-                  },
-                ],
-                recent_success_series: recent,
-              }
-            : {
-                models: [
-                  {
-                    model_name: 'active-model',
-                    avg_latency_ms: 1200,
-                    avg_tps: 42,
-                    success_rate: 99.8,
-                    recent_success_series: [{ ts: 7200, success_rate: 0 }],
-                  },
-                ],
-              },
+          data:
+            typeof config?.params === 'object' &&
+            config.params !== null &&
+            'recent_model' in config.params &&
+            Array.isArray(config.params.recent_model)
+              ? {
+                  models: [
+                    {
+                      model_name: 'idle-model',
+                      success_rate: 50,
+                      avg_latency_ms: 4000,
+                      avg_tps: 10,
+                    },
+                  ],
+                  recent_success_series: recent,
+                }
+              : {
+                  models: [
+                    {
+                      model_name: 'active-model',
+                      avg_latency_ms: 1200,
+                      avg_tps: 42,
+                      success_rate: 99.8,
+                      recent_success_series: [{ ts: 7200, success_rate: 0 }],
+                    },
+                  ],
+                },
         },
       }))
     render(
