@@ -41,7 +41,8 @@ export function ModelPerformanceExample(props: {
 }) {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
-  const image = props.model.supported_endpoint_types?.includes('image-generation')
+  const image =
+    props.model.supported_endpoint_types?.includes('image-generation')
   const random = seededRandom(hashStringToSeed(props.model.model_name))
   const samples = [1, 2, 3].map((batch) => ({
     batch,
@@ -57,23 +58,41 @@ export function ModelPerformanceExample(props: {
         <AccordionContent>
           <p className='text-muted-foreground text-sm'>
             {image
-              ? t('Each row simulates 100 requests with one image per successful response.')
-              : t('Each row simulates 100 requests with 128 output tokens per successful response.')}
+              ? t(
+                  'Each row simulates 100 requests with one image per successful response.'
+                )
+              : t(
+                  'Each row simulates 100 requests with 128 output tokens per successful response.'
+                )}
           </p>
           <StaticDataTable
             tableProps={{ 'aria-label': title }}
             data={samples}
             getRowKey={(row) => row.batch}
             columns={[
-              { id: 'batch', header: t('Example'), cell: (row) => formatNumber(row.batch, locale) },
-              { id: 'success', header: t('Success rate'), cell: (row) => formatUptimePct(row.success) },
-              { id: 'latency', header: t('Average latency'), cell: (row) => formatLatency(row.latencyMs) },
+              {
+                id: 'batch',
+                header: t('Example'),
+                cell: (row) => formatNumber(row.batch, locale),
+              },
+              {
+                id: 'success',
+                header: t('Success rate'),
+                cell: (row) => formatUptimePct(row.success),
+              },
+              {
+                id: 'latency',
+                header: t('Average latency'),
+                cell: (row) => formatLatency(row.latencyMs),
+              },
               {
                 id: 'throughput',
                 header: t('Throughput'),
                 cell: (row) =>
                   image
-                    ? t('{{rate}} images/min', { rate: formatNumber(60_000 / row.latencyMs, locale) })
+                    ? t('{{rate}} images/min', {
+                        rate: formatNumber(60_000 / row.latencyMs, locale),
+                      })
                     : formatThroughput(128_000 / row.latencyMs),
               },
             ]}

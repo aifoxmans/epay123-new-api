@@ -25,26 +25,37 @@ import { ModelPerformanceExample } from '../components/model-performance-example
 it.each([
   ['gpt-6.2-sol', 'openai', 't/s'],
   ['gpt-image-2', 'image-generation', 'images/min'],
-])('separates the simulated rates for %s from measured performance', async (name, endpoint, unit) => {
-  const user = userEvent.setup()
-  render(<ModelPerformanceExample model={{ model_name: name, supported_endpoint_types: [endpoint] }} />)
-  const toggle = screen.getByRole('button', { name: 'Simulated performance examples' })
-  expect(toggle).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.queryByRole('table')).not.toBeInTheDocument()
-  await user.click(toggle)
-  const table = await screen.findByRole('table', { name: 'Simulated performance examples' })
-  const rows = within(table).getAllByRole('row').slice(1)
-  expect(rows).toHaveLength(3)
-  for (const row of rows) {
-    const [, success, latency, throughput] = within(row).getAllByRole('cell')
-    const percent = Number.parseFloat(success.textContent ?? '')
-    const seconds = Number.parseFloat(latency.textContent ?? '')
-    expect(percent).toBeGreaterThanOrEqual(98)
-    expect(percent).toBeLessThanOrEqual(100)
-    expect(seconds).toBeGreaterThanOrEqual(2)
-    expect(seconds).toBeLessThanOrEqual(8)
-    expect(throughput).toHaveTextContent(unit)
-    const rate = Number.parseFloat(throughput.textContent ?? '')
-    expect(rate).toBeCloseTo((unit === 't/s' ? 128 : 60) / seconds, 1)
+])(
+  'separates the simulated rates for %s from measured performance',
+  async (name, endpoint, unit) => {
+    const user = userEvent.setup()
+    render(
+      <ModelPerformanceExample
+        model={{ model_name: name, supported_endpoint_types: [endpoint] }}
+      />
+    )
+    const toggle = screen.getByRole('button', {
+      name: 'Simulated performance examples',
+    })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    await user.click(toggle)
+    const table = await screen.findByRole('table', {
+      name: 'Simulated performance examples',
+    })
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows).toHaveLength(3)
+    for (const row of rows) {
+      const [, success, latency, throughput] = within(row).getAllByRole('cell')
+      const percent = Number.parseFloat(success.textContent ?? '')
+      const seconds = Number.parseFloat(latency.textContent ?? '')
+      expect(percent).toBeGreaterThanOrEqual(98)
+      expect(percent).toBeLessThanOrEqual(100)
+      expect(seconds).toBeGreaterThanOrEqual(2)
+      expect(seconds).toBeLessThanOrEqual(8)
+      expect(throughput).toHaveTextContent(unit)
+      const rate = Number.parseFloat(throughput.textContent ?? '')
+      expect(rate).toBeCloseTo((unit === 't/s' ? 128 : 60) / seconds, 1)
+    }
   }
-})
+)
