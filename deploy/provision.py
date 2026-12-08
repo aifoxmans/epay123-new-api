@@ -10,15 +10,13 @@ import shlex
 import subprocess
 import sys
 import time
-from decimal import Decimal, ROUND_CEILING
+from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urlencode
 
 SITE = "https://ai.epay123.net"
 UPSTREAM = "aitokenbay.com"
 TARGETS = ("claude-fable-5-2", "gemini-4-argon", "gpt-6.2-sol")
-SITE_PRICE_FACTOR = Decimal("0.83334")
-USD_PRICE_STEP = Decimal("0.001")
 # AITokenBay exposes separate model catalogs for its ordinary and Antigravity routes.
 ROUTES = {
     "claude": ("anthropic", "", "Anthropic", "anthropic"),
@@ -99,15 +97,28 @@ class Management:
 
 
 def load_keys(path):
-    groups = {}
+    sections = {None: {}}
+    section = None
     for line in path.read_text(encoding="utf-8-sig").splitlines():
         if not line.strip():
             continue
+        header = re.fullmatch(r"\s*#+\s*(test|prod)\s*#+\s*", line, re.I)
+        if header:
+            section = header[1].lower()
+            if sections[None] or section in sections:
+                raise ValueError("Ambiguous upstream credential sections")
+            sections[section] = {}
+            continue
+        groups = sections[section]
         match = re.fullmatch(r"\s*(\w+)\s+key\s*[:：]\s*(sk-[a-zA-Z0-9_-]+)\s*", line, re.I)
         if not match or match[1].lower() not in ROUTES or match[1].lower() in groups:
             raise ValueError("Unexpected or duplicate upstream credential label")
         groups[match[1].lower()] = match[2]
-    return groups
+    if section is None:
+        return sections[None]
+    if not sections.get("prod"):
+        raise ValueError("Missing production upstream credentials")
+    return sections["prod"]
 
 
 def model_ids(prefix, key):
@@ -148,8 +159,7 @@ def price_expression(price, multiplier):
         amount = Decimal(str(price[field])) * multiplier * 1_000_000
         if not amount.is_finite() or amount < 0:
             raise ValueError("invalid token coefficient")
-        site_price = (amount * SITE_PRICE_FACTOR).quantize(USD_PRICE_STEP, rounding=ROUND_CEILING)
-        terms.append(f"{token} * {site_price:.3f}")
+        terms.append(f"{token} * {format(amount.normalize(), 'f')}")
     return 'tier("upstream", ' + " + ".join(terms) + ")"
 
 
