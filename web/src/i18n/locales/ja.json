@@ -4294,6 +4294,7 @@
     "No matching results": "一致する結果がありません",
     "No matching rules": "一致するルールがありません",
     "No matching token and channel usage was found.": "一致するトークンとチャネルの使用量が見つかりませんでした。",
+    "No measurements in the last 24 hours": "過去24時間の計測データはありません",
     "No messages yet": "まだメッセージがありません",
     "No missing models found.": "不足しているモデルは見つかりません。",
     "No model found.": "モデルが見つかりません。",

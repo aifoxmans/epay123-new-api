@@ -81,7 +81,6 @@ export function useCatalogPerformance(models: PricingModel[]) {
         window_end: data.window_end,
         recent_success_series:
           history.data?.[model.model_name] ?? row?.recent_success_series,
-        exampleModel: row ? undefined : model,
       })
     }
     return result

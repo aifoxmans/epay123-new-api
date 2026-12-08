@@ -109,7 +109,6 @@ import { DynamicPricingBreakdown } from './dynamic-pricing-breakdown'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
 import { ModelDetailsApi } from './model-details-api'
 import { ModelDetailsPerformance } from './model-details-performance'
-import { ModelPerformanceExample } from './model-performance-example'
 
 // ----------------------------------------------------------------------------
 // Local UI helpers
@@ -1590,7 +1589,6 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
 
         <TabsContent value='performance' className='outline-none'>
           <ModelDetailsPerformance model={props.model} />
-          <ModelPerformanceExample model={props.model} />
         </TabsContent>
 
         <TabsContent value='api' className='outline-none'>

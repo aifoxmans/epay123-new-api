@@ -263,7 +263,7 @@ describe('model cards', () => {
     expect(
       within(active).getByRole('img', { name: 'Success rate' }).children[0]
     ).toHaveClass('bg-emerald-500')
-    const idle = screen.getByLabelText('Simulated performance examples')
+    const idle = screen.getByLabelText('No measurements in the last 24 hours')
     const samples = (
       await within(idle).findByRole('img', {
         name: 'Historical success rate',
@@ -272,12 +272,11 @@ describe('model cards', () => {
     expect(samples).toHaveLength(2)
     expect(samples[0]).toHaveClass('bg-red-500')
     expect(samples[1]).toHaveClass('bg-emerald-500')
-    expect(within(idle).getByText('Simulated data')).toBeVisible()
-    expect(within(idle).queryByText(/^—/)).not.toBeInTheDocument()
+    expect(within(idle).queryByText(/%|t\/s/)).not.toBeInTheDocument()
   })
 
   it.each(['cards', 'table'] as const)(
-    'shows labeled image samples and preserves measured failures in the %s view',
+    'shows only measured results in the %s view',
     async (view) => {
       const View = view === 'cards' ? ModelCardGrid : PricingTable
       vi.spyOn(api, 'get').mockResolvedValue({
@@ -309,12 +308,16 @@ describe('model cards', () => {
           />
         </QueryClientProvider>
       )
-      const sample = await screen.findByLabelText(
-        'Simulated performance examples'
+      const idle = await screen.findByLabelText(
+        'No measurements in the last 24 hours'
       )
-      expect(within(sample).getByText('Simulated data')).toBeVisible()
-      expect(within(sample).getByText(/images\/min$/)).toBeVisible()
-      expect(within(sample).queryByText(/^—/)).not.toBeInTheDocument()
+      expect(
+        within(idle).getByText('No measurements in the last 24 hours')
+      ).toBeVisible()
+      expect(
+        within(idle).queryByText(/%|images\/min|t\/s/)
+      ).not.toBeInTheDocument()
+      expect(screen.queryByText('Simulated data')).not.toBeInTheDocument()
       const measured = screen.getByLabelText(
         'Performance metrics for the last 24 hours'
       )
